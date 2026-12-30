@@ -5,6 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  base:'/campus-eye/',
   return {
     plugins: [
       react(),
