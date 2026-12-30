@@ -1,0 +1,6 @@
+{
+  "name": "Campus Eye",
+  "description": "Smart Campus Problem Reporting System with transparent Before-and-After photo verification, real-time issue tracking, and maintenance management.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

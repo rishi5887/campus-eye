@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "CampusReport": {
+      "title": "CampusReport",
+      "description": "A campus maintenance or safety problem report with Before-and-After photo verification, status tracking, and post-resolution student feedback.",
+      "type": "object",
+      "properties": {
+        "reportCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24,
+          "pattern": "^CE-[0-9]{4}-[A-Z0-9]{4,8}$",
+          "description": "Unique human-readable report tracking identifier (e.g., CE-2026-1042)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120,
+          "description": "Concise title summarizing the campus issue."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500,
+          "description": "Detailed description of the problem."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electricity",
+            "Water",
+            "Cleanliness",
+            "Furniture",
+            "Infrastructure",
+            "Internet",
+            "Safety",
+            "Other"
+          ],
+          "description": "Maintenance category of the reported issue."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Campus building, block, floor, or area where the issue is located."
+        },
+        "beforePhotoUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^(/api/uploads/|/src/assets/images/)[a-zA-Z0-9_\\-\\.]+$",
+          "description": "URL path to the original Before photo uploaded when reporting the issue."
+        },
+        "afterPhotoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "URL path to the After resolution photo uploaded exclusively by an authorized administrator. Required before marking status as resolved."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["reported", "in_progress", "resolved"],
+          "description": "Current lifecycle status of the campus report."
+        },
+        "assignedStaff": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Maintenance staff member or campus engineering crew assigned by admin."
+        },
+        "resolutionDescription": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Administrator notes describing how the problem was repaired."
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who reported the issue."
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public display name of the reporting student or faculty member (no PII)."
+        },
+        "dedupeKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160,
+          "description": "Normalized key combining category, location, and title keywords to help prevent duplicate submissions."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility scope enabling explicit rule-enforced public dashboard listing."
+        },
+        "feedbackRating": {
+          "type": "integer",
+          "description": "Post-resolution satisfaction rating from 0 (unrated) to 5."
+        },
+        "feedbackComment": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional student feedback submitted after problem resolution."
+        },
+        "resolvedAtIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO-8601 timestamp string recorded when an admin marks the issue resolved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "reportCode",
+        "title",
+        "description",
+        "category",
+        "location",
+        "beforePhotoUrl",
+        "afterPhotoUrl",
+        "status",
+        "assignedStaff",
+        "resolutionDescription",
+        "reporterUid",
+        "reporterName",
+        "dedupeKey",
+        "visibility",
+        "feedbackRating",
+        "feedbackComment",
+        "resolvedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolating PII (email, student/staff ID) accessible only to the owner or an administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "faculty", "admin"]
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "campusId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "department", "campusId", "createdAt", "updatedAt"]
+    },
+    "StatusNotification": {
+      "title": "StatusNotification",
+      "description": "Notification sent to a reporter when an administrator updates their report status.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24,
+          "pattern": "^CE-[0-9]{4}-[A-Z0-9]{4,8}$"
+        },
+        "reportTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["reported", "in_progress", "resolved"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reportId", "reportCode", "reportTitle", "status", "message", "read", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted allowlist record granting campus administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CampusReport" },
+      "description": "Public campus problem reports with Before/After photo links, status, and verified feedback."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student/faculty/admin user profiles containing PII restricted to owner or admin."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StatusNotification" },
+      "description": "Per-user status change notifications written by administrators and readable by the owning user."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator role registry consulted by Firestore security rules."
+    }
+  }
+}
